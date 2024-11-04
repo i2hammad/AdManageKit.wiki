@@ -11,16 +11,16 @@ Welcome to the **NativeAdManager** wiki! This guide covers everything you need t
    - [Prerequisites](#prerequisites)
    - [Adding Dependencies](#adding-dependencies)
    - [Importing NativeAdManager](#importing-nativeadmanager)
-4. [Configuration](#configuration)
+3. [Configuration](#configuration)
    - [Custom Keys and Ad Unit IDs](#custom-keys-and-ad-unit-ids)
-5. [Using NativeAdManager](#using-nativeadmanager)
+4. [Using NativeAdManager](#using-nativeadmanager)
    - [Preloading Ads](#preloading-ads)
    - [Observing Ad States](#observing-ad-states)
    - [Binding Native Ads to UI](#binding-native-ads-to-ui)
-6. [Resource Management](#resource-management)
-7. [Best Practices](#best-practices)
-8. [FAQs](#faqs)
-9. [Troubleshooting](#troubleshooting)
+5. [Resource Management](#resource-management)
+6. [Best Practices](#best-practices)
+7. [FAQs](#faqs)
+8. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -36,10 +36,13 @@ The `NativeAdManager` is a centralized solution for preloading and managing mult
 - **Custom Key Integration**: Manage ads using meaningful identifiers for different placements.
 - **State Tracking**: Track the ad lifecycle using states like `Idle`, `Loading`, `Ready`, `Showed`, and `Error`.
 - **Retry Mechanism**: Automatically retry loading ads with configurable retry limits.
+  ```kotlin
+  // Retry configuration
+  NativeAdManager.setMaxRetries(5) //default is 3
+  ```
 - **Resource Management**: Ensure proper release of ad resources to prevent memory leaks.
 
 ---
-
 
 ## Configuration
 
@@ -170,7 +173,6 @@ Use the `getAdStatesLiveData()` function and set up an observer to handle state 
 - Make sure each `customKey` is unique and consistently used across the app to avoid state mismatches.
 
 ---
-
 
 ---
 
