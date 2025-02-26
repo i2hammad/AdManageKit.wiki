@@ -76,6 +76,18 @@ NativeAdManager.preloadAd(
 )
 ```
 
+## Native Ads Caching
+This will display last cached native ad if current native does not fill from server
+To cache a native ad use following
+```kotlin
+// for small and medium native ads
+NativeAdManager.enableCachingNativeAds = true
+// for large native ads
+NativeAdManager.enableCachingLargeNativeAds = true
+```
+
+
+
 This method ensures that ads are preloaded for optimal user experience.
 
 ### Observing Ad States
