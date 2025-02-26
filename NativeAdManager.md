@@ -64,6 +64,17 @@ Replace the placeholders with relevant identifiers and ad unit IDs from AdMob.
 
 ## Using NativeAdManager
 
+## Native Ads Caching
+This will display last cached native ad if current native does not fill from server.
+To cache a native ad use following code one time on application scope
+```kotlin
+// for small and medium native ads
+NativeAdManager.enableCachingNativeAds = true
+// for large native ads
+NativeAdManager.enableCachingLargeNativeAds = true
+```
+
+
 ### Preloading Ads
 
 To preload ads, use the `preloadAd` function, which takes `context`, a custom key, and the AdMob ad unit ID as parameters.
@@ -76,19 +87,6 @@ NativeAdManager.preloadAd(
 )
 ```
 
-## Native Ads Caching
-This will display last cached native ad if current native does not fill from server
-To cache a native ad use following
-```kotlin
-// for small and medium native ads
-NativeAdManager.enableCachingNativeAds = true
-// for large native ads
-NativeAdManager.enableCachingLargeNativeAds = true
-```
-
-
-
-This method ensures that ads are preloaded for optimal user experience.
 
 ### Observing Ad States
 
