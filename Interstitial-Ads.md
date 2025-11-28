@@ -1,239 +1,313 @@
-# Interstitial Ads - AdManageKit v1.3.2
+# Interstitial Ads - AdManageKit v2.8.0
 
 ## Overview
-The `AdManageKit` library (version `v1.3.2`) provides robust management of interstitial ads through the `AdManager` class in the `com.i2hammad.admanagekit.admob` package. Interstitial ads are full-screen ads displayed at natural transition points in your app, such as between activities or during pauses in gameplay. The `AdManager` singleton supports loading, caching, and displaying interstitial ads with flexible options like time-based or count-based triggers, dialog support, and Firebase Analytics integration for tracking ad events.
 
-**Library Version**: v1.3.2  
-**Last Updated**: May 22, 2025
+AdManageKit provides a complete interstitial ad stack with `AdManager` and the fluent `InterstitialAdBuilder`. Features include loading strategies, automatic retry, frequency controls, splash screen support, and Jetpack Compose utilities.
 
-## Features
-- **Ad Loading and Caching**: Load interstitial ads and cache them for later use, with automatic reload after display.
-- **Flexible Display Options**:
-  - Immediate display with or without a loading dialog.
-  - Time-based display (e.g., show every 15 seconds).
-  - Count-based display (e.g., show up to a maximum number of times).
-- **Purchase Check**: Automatically skips ad display if the user has purchased the app (via `BillingConfig`).
-- **Firebase Analytics**: Logs ad impressions, paid events, failures, and dismissals.
-- **Dialog Support**: Optional loading dialog to improve user experience during ad display.
+**Library Version**: v2.8.0
 
-## Components
-### AdManager
-The `AdManager` singleton manages interstitial ads:
-- **Key Methods**:
-  - `loadInterstitialAd(context: Context, adUnitId: String)`: Loads an interstitial ad for later use.
-  - `loadInterstitialAd(context: Context, adUnitId: String, callback: InterstitialAdLoadCallback)`: Loads an ad with a custom callback.
-  - `forceShowInterstitial(activity: Activity, callback: AdManagerCallback)`: Displays an ad immediately.
-  - `forceShowInterstitialWithDialog(activity: Activity, callback: AdManagerCallback, isReload: Boolean)`: Displays an ad with a loading dialog.
-  - `showInterstitialAdByTime(activity: Activity, callback: AdManagerCallback)`: Displays an ad if the time interval has elapsed.
-  - `showInterstitialAdByCount(activity: Activity, callback: AdManagerCallback, maxDisplayCount: Int)`: Displays an ad if the display count is below the limit.
-  - `isReady(): Boolean`: Checks if an ad is loaded and ready to display.
-  - `setAdInterval(intervalMillis: Long)`: Sets the minimum time interval between ad displays.
-  - `setAdDisplayCount(count: Int)`: Sets the current ad display count.
-- **Configuration**:
-  - Default ad interval: 15 seconds (`adIntervalMillis`).
-  - Tracks display count (`adDisplayCount`) and last ad show time (`lastAdShowTime`).
-- **Callbacks**:
-  - Uses `AdManagerCallback` for handling ad dismissal (`onNextAction`) and other events.
-  - Supports `InterstitialAdLoadCallback` for custom load handling.
+## What's New
 
-## Usage
-### Integration
-Add `AdManageKit v1.3.2` to your project via Gradle:
+### v2.8.0
+- `forceShowInterstitial()` now respects global loading strategy
+- New `forceShowInterstitialAlways()` for explicit force fetch
+- Global `interstitialAutoReload` config with per-call override
+- All AdManager methods use global auto-reload config as default
+
+### v2.7.0
+- Smart splash screen with `waitForLoading()` in InterstitialAdBuilder
+- New `isLoading()` and `showOrWaitForAd()` methods
+- Frequency controls: `everyNthTime`, `maxShows`, `minInterval`
+
+## Installation
 
 ```groovy
-implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit:1.3.2'
-implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit-billing:1.3.2'
-```
-
-Ensure dependencies are included:
-- Google AdMob SDK
-- Firebase Analytics
-- Material Components (for loading dialogs)
-- Project resources (`BillingConfig`)
-
-### Loading Interstitial Ads
-Load an interstitial ad to cache it for later display:
-
-```kotlin
-AdManager.getInstance().loadInterstitialAd(this, "ca-app-pub-3940256099942544/1033173712")
-```
-
-Load with a custom callback:
-
-```kotlin
-AdManager.getInstance().loadInterstitialAd(this, "ca-app-pub-3940256099942544/1033173712", object : InterstitialAdLoadCallback() {
-    override fun onAdLoaded(interstitialAd: InterstitialAd) {
-        Log.d("AdManager", "Interstitial ad loaded")
-    }
-    override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-        Log.e("AdManager", "Failed to load: ${loadAdError.message}")
-    }
-})
-```
-
-### Displaying Interstitial Ads
-#### Immediate Display
-Show an ad immediately:
-
-```kotlin
-AdManager.getInstance().forceShowInterstitial(this, object : AdManagerCallback() {
-    override fun onNextAction() {
-        startActivity(Intent(this@CurrentActivity, NextActivity::class.java))
-    }
-})
-```
-
-#### With Loading Dialog
-Show an ad with a 500ms loading dialog:
-
-```kotlin
-AdManager.getInstance().forceShowInterstitialWithDialog(this, object : AdManagerCallback() {
-    override fun onNextAction() {
-        startActivity(Intent(this@CurrentActivity, NextActivity::class.java))
-    }
-})
-```
-
-#### Time-Based Display
-Show an ad if at least 15 seconds have passed since the last ad (configurable via `setAdInterval`):
-
-```kotlin
-AdManager.getInstance().setAdInterval(30_000) // 30 seconds
-AdManager.getInstance().showInterstitialAdByTime(this, object : AdManagerCallback() {
-    override fun onNextAction() {
-        startActivity(Intent(this@CurrentActivity, NextActivity::class.java))
-    }
-})
-```
-
-#### Count-Based Display
-Show an ad up to a maximum number of times:
-
-```kotlin
-AdManager.getInstance().showInterstitialAdByCount(this, object : AdManagerCallback() {
-    override fun onNextAction() {
-        startActivity(Intent(this@CurrentActivity, NextActivity::class.java))
-    }, maxDisplayCount = 3)
-```
-
-### Checking Ad Availability
-Verify if an ad is ready to display:
-
-```kotlin
-if (AdManager.getInstance().isReady()) {
-    Log.d("AdManager", "Interstitial ad is ready")
-} else {
-    Log.d("AdManager", "No interstitial ad available")
+dependencies {
+    implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit:v2.8.0'
+    implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit-core:v2.8.0'
+    implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit-billing:v2.8.0'
+    // Optional - Jetpack Compose
+    implementation 'com.github.i2hammad.AdManageKit:ad-manage-kit-compose:v2.8.0'
 }
 ```
 
-### Managing Ad Frequency
-Set a custom time interval:
+## Configuration
+
+Set up in your `Application.onCreate()`:
 
 ```kotlin
-AdManager.getInstance().setAdInterval(60_000) // 60 seconds
-```
+class MyApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
 
-Set or reset the display count:
+        BillingConfig.setPurchaseProvider(BillingPurchaseProvider())
 
-```kotlin
-AdManager.getInstance().setAdDisplayCount(0) // Reset count
-```
+        AdManageKitConfig.apply {
+            debugMode = BuildConfig.DEBUG
+            defaultInterstitialInterval = 20.seconds
+            autoRetryFailedAds = true
+            maxRetryAttempts = 3
 
-## Implementation Details
-### Ad Loading Workflow
-1. **Loading**:
-   - `loadInterstitialAd` initiates an ad request using `InterstitialAd.load`.
-   - The ad is cached in `mInterstitialAd` if loaded successfully.
-   - If the user has purchased the app (`BillingConfig.getPurchaseProvider().isPurchased()`), loading is skipped.
-2. **Error Handling**:
-   - Failed loads are logged to Firebase Analytics with the ad unit ID and error code.
-   - Custom errors are triggered for purchased apps (`PURCHASED_APP_ERROR_CODE`).
-3. **Callbacks**:
-   - `InterstitialAdLoadCallback` handles load success or failure.
-   - `AdManagerCallback` ensures the app proceeds (`onNextAction`) after ad display or failure.
+            // Loading strategy (v2.6.0+)
+            interstitialLoadingStrategy = AdLoadingStrategy.HYBRID
 
-### Ad Display Workflow
-1. **Display Check**:
-   - `isReady()` verifies a loaded ad exists and the user hasn’t purchased the app.
-   - Time-based display checks if `adIntervalMillis` has elapsed since `lastAdShowTime`.
-   - Count-based display checks if `adDisplayCount` is below `maxDisplayCount`.
-2. **Dialog Support**:
-   - `forceShowInterstitialWithDialog` shows a non-cancelable Material AlertDialog for 500ms before displaying the ad.
-3. **Ad Events**:
-   - `FullScreenContentCallback` handles ad show, dismissal, and failure events.
-   - `OnPaidEventListener` logs revenue data to Firebase Analytics.
-   - Analytics events include impressions (`AD_IMPRESSION`), dismissals (`ad_dismissed`), and failures (`ad_failed_to_show`).
-4. **Reload**:
-   - By default, a new ad is loaded after display (`reloadAd = true`), ensuring availability for future displays.
-
-### Key Code Snippet
-#### AdManager
-```kotlin
-fun loadInterstitialAd(context: Context, adUnitId: String) {
-    this.adUnitId = adUnitId
-    initializeFirebase(context)
-    val adRequest = AdRequest.Builder().build()
-    isAdLoading = true
-    InterstitialAd.load(context, adUnitId, adRequest, object : InterstitialAdLoadCallback() {
-        override fun onAdLoaded(interstitialAd: InterstitialAd) {
-            mInterstitialAd = interstitialAd
-            isAdLoading = false
-            Log.d("AdManager", "Interstitial ad loaded")
+            // Auto-reload after showing (v2.8.0+)
+            interstitialAutoReload = true  // default: true
         }
-        override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-            Log.e("AdManager", "Failed to load interstitial ad: ${loadAdError.message}")
-            isAdLoading = false
-            mInterstitialAd = null
-            val params = Bundle().apply {
-                putString(FirebaseAnalytics.Param.AD_UNIT_NAME, adUnitId)
-                putString("ad_error_code", loadAdError.code.toString())
-            }
-            firebaseAnalytics.logEvent("ad_failed_to_load", params)
+    }
+}
+```
+
+## Option 1: Direct AdManager
+
+### Basic Usage
+
+```kotlin
+private val adManager = AdManager.getInstance()
+
+// Preload
+fun preloadInterstitial(activity: Activity) {
+    adManager.loadInterstitialAd(activity, AD_UNIT_INTERSTITIAL)
+}
+
+// Show
+fun showInterstitial(activity: Activity) {
+    adManager.forceShowInterstitial(activity, object : AdManagerCallback() {
+        override fun onNextAction() {
+            navigateNext()
         }
     })
 }
+```
 
-fun forceShowInterstitial(activity: Activity, callback: AdManagerCallback) {
-    showAd(activity, callback, true)
+### Key Methods
+
+| Method | Description |
+|--------|-------------|
+| `loadInterstitialAd(context, adUnitId)` | Preload and cache ad |
+| `loadInterstitialAdForSplash(context, unit, timeout, callback)` | Splash-friendly with timeout |
+| `forceShowInterstitial(activity, callback)` | Respects loading strategy (v2.8.0+) |
+| `forceShowInterstitialAlways(activity, callback)` | Always force fetch (v2.8.0+) |
+| `showInterstitialIfReady(activity, callback, reloadAd)` | Show only if cached |
+| `showInterstitialAdByTime(activity, callback)` | Time-interval based |
+| `showInterstitialAdByCount(activity, callback, maxCount)` | Count-limited |
+| `showOrWaitForAd(activity, callback, timeout, showDialog)` | Smart splash (v2.7.0+) |
+| `isLoading()` | Check if currently loading (v2.7.0+) |
+| `isReady()` | Check if ad is cached |
+
+### Loading Strategy Behavior (v2.8.0+)
+
+`forceShowInterstitial()` now respects `AdManageKitConfig.interstitialLoadingStrategy`:
+
+| Strategy | Behavior |
+|----------|----------|
+| ON_DEMAND | Always fetch fresh ad with dialog |
+| ONLY_CACHE | Show cached if ready, skip otherwise |
+| HYBRID | Show cached if ready, fetch fresh otherwise |
+
+```kotlin
+// Set strategy
+AdManageKitConfig.interstitialLoadingStrategy = AdLoadingStrategy.HYBRID
+
+// Now respects strategy
+AdManager.getInstance().forceShowInterstitial(activity, callback)
+
+// Always force fetch (bypasses strategy)
+AdManager.getInstance().forceShowInterstitialAlways(activity, callback)
+```
+
+### Splash Screen Example
+
+```kotlin
+// In Application.onCreate() - start loading early
+AdManager.getInstance().loadInterstitialAd(this, adUnitId)
+
+// In SplashActivity - smart wait
+AdManager.getInstance().showOrWaitForAd(
+    activity = this,
+    callback = object : AdManagerCallback() {
+        override fun onNextAction() { startMainActivity() }
+    },
+    timeoutMillis = 5000,
+    showDialogIfLoading = true
+)
+```
+
+## Option 2: InterstitialAdBuilder
+
+The builder provides a fluent API with frequency controls and loading strategies.
+
+### Basic Usage
+
+```kotlin
+InterstitialAdBuilder.with(this)
+    .adUnit("ca-app-pub-xxx/yyy")
+    .show { navigateNext() }
+```
+
+### Full Configuration
+
+```kotlin
+InterstitialAdBuilder.with(this)
+    .adUnit("primary-unit")
+    .fallback("backup-unit")
+    .loadingStrategy(AdLoadingStrategy.HYBRID)
+    .everyNthTime(3)           // Show every 3rd call
+    .maxShows(10)              // Maximum 10 shows total
+    .minIntervalSeconds(30)    // Minimum 30 seconds between
+    .timeout(5000)             // 5 second timeout
+    .autoReload(true)          // Auto-reload after showing
+    .onAdShown { /* analytics */ }
+    .onAdDismissed { /* cleanup */ }
+    .onFailed { error -> /* handle */ }
+    .show { navigateNext() }
+```
+
+### Smart Splash Screen (v2.7.0+)
+
+```kotlin
+// In Application.onCreate()
+AdManager.getInstance().loadInterstitialAd(this, adUnitId)
+
+// In SplashActivity
+InterstitialAdBuilder.with(this)
+    .adUnit(adUnitId)
+    .waitForLoading()     // Smart: shows cached, waits for loading, or force fetches
+    .timeout(5000)        // 5 second max wait
+    .show { startMainActivity() }
+```
+
+**Behavior:**
+| Ad State | Action |
+|----------|--------|
+| READY | Shows immediately |
+| LOADING | Waits with timeout, shows when ready |
+| NOT STARTED | Force fetches with dialog |
+
+### Frequency Controls
+
+```kotlin
+// Show every 3rd time
+.everyNthTime(3)
+
+// Maximum 5 shows total
+.maxShows(5)
+
+// Minimum 30 seconds between shows
+.minIntervalSeconds(30)
+
+// Force show (bypass interval)
+.force()
+```
+
+### Auto-Reload Configuration (v2.8.0+)
+
+```kotlin
+// Global config
+AdManageKitConfig.interstitialAutoReload = false  // Disable globally
+
+// Per-call override
+InterstitialAdBuilder.with(activity)
+    .adUnit(adUnitId)
+    .autoReload(true)  // Override global
+    .show { next() }
+```
+
+**Priority:** Builder `.autoReload()` > `AdManageKitConfig.interstitialAutoReload`
+
+## Option 3: Jetpack Compose
+
+```kotlin
+@Composable
+fun ContentWithInterstitial() {
+    val showAd = rememberInterstitialAd(
+        adUnitId = stringResource(R.string.interstitial_feed),
+        preloadAd = true,
+        onAdShown = { /* analytics */ },
+        onAdDismissed = { navigateNext() },
+        onAdFailedToLoad = { /* handle */ }
+    )
+
+    Button(onClick = showAd) {
+        Text("Show Ad")
+    }
 }
 ```
 
+### Compose Helpers
+
+| Helper | Purpose |
+|--------|---------|
+| `rememberInterstitialAd(...)` | Returns lambda to show ad |
+| `InterstitialAdEffect(...)` | Declarative effect with TIME/COUNT/FORCE modes |
+| `rememberInterstitialAdState(...)` | Mutable state with `isLoaded`, `loadAd()`, `showAd()` |
+
+## API Reference
+
+### AdManager Methods
+
+| Method | Description |
+|--------|-------------|
+| `loadInterstitialAd(context, adUnitId)` | Preload ad |
+| `loadInterstitialAdForSplash(...)` | Splash with timeout |
+| `forceShowInterstitial(activity, callback)` | Respects strategy |
+| `forceShowInterstitialAlways(activity, callback)` | Always force fetch |
+| `showInterstitialIfReady(activity, callback, reloadAd)` | Show cached |
+| `showInterstitialAdByTime(activity, callback)` | Time-based |
+| `showInterstitialAdByCount(activity, callback, max)` | Count-based |
+| `showOrWaitForAd(...)` | Smart splash |
+| `isLoading()` | Check loading state |
+| `isReady()` | Check if cached |
+| `preloadAd(context, adUnitId)` | Background preload |
+
+### InterstitialAdBuilder Methods
+
+| Method | Description |
+|--------|-------------|
+| `.adUnit(id)` | Set primary ad unit (required) |
+| `.fallback(id)` / `.fallbacks(...)` | Fallback units |
+| `.loadingStrategy(strategy)` | Override strategy |
+| `.everyNthTime(n)` | Show every Nth call |
+| `.maxShows(count)` | Limit total shows |
+| `.minInterval(ms)` / `.minIntervalSeconds(s)` | Minimum interval |
+| `.timeout(ms)` / `.timeoutSeconds(s)` | Load timeout |
+| `.autoReload(boolean)` | Override auto-reload |
+| `.waitForLoading()` | Smart splash behavior |
+| `.force()` | Bypass interval |
+| `.onAdShown {}` | Shown callback |
+| `.onAdDismissed {}` | Dismissed callback |
+| `.onFailed {}` | Failure callback |
+| `.show {}` | Execute and show |
+| `.preload()` | Preload without showing |
+
+### AdManageKitConfig Settings
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| `interstitialLoadingStrategy` | Loading strategy | HYBRID |
+| `interstitialAutoReload` | Auto-reload after showing | true |
+| `defaultInterstitialInterval` | Time between ads | 15 seconds |
+| `defaultAdTimeout` | Load timeout | 15 seconds |
+| `autoRetryFailedAds` | Enable retry | true |
+| `maxRetryAttempts` | Max retries | 3 |
+
 ## Best Practices
-- **Purchase Integration**: Ensure `BillingConfig.setPurchaseProvider` is called in your `Application` class to respect in-app purchases.
-- **Ad Frequency**: Use `setAdInterval` or `showInterstitialAdByCount` to avoid overwhelming users with frequent ads.
-- **Dialog Usage**: Use `forceShowInterstitialWithDialog` for smoother transitions in critical flows (e.g., activity changes).
-- **Error Handling**: Implement `AdManagerCallback` and `InterstitialAdLoadCallback` to handle load/display failures gracefully.
-- **Testing**:
-  - Test with AdMob test IDs (e.g., `ca-app-pub-3940256099942544/1033173712`).
-  - Verify time-based and count-based triggers.
-  - Test purchase scenarios to ensure ads are skipped for premium users.
-- **Analytics**: Review Firebase Analytics logs to monitor ad performance and errors.
 
-## Limitations
-- **Single Ad Cache**: Only one interstitial ad is cached at a time per `AdManager` instance.
-- **Manual Frequency Control**: Time and count limits are managed manually; adjust `adIntervalMillis` or `maxDisplayCount` as needed.
-- **Dialog Dependency**: The loading dialog requires Material Components; ensure it’s included in your app.
-
-## Dependencies
-- **Google AdMob SDK**: For ad loading and display.
-- **Firebase Analytics**: For logging ad events.
-- **Material Components**: For loading dialogs.
-- **Project Resources**: `BillingConfig` for purchase checks.
+1. **Configure once** in `Application.onCreate()`
+2. **Use HYBRID strategy** for balanced UX and coverage
+3. **Preload** on previous screen for better fill rate
+4. **Use frequency controls** to protect UX
+5. **Wire billing** to skip ads for premium users
+6. **Enable debug mode** during development
 
 ## Troubleshooting
-- **Ad Not Loading**: Verify `adUnitId`, network connectivity, and AdMob configuration.
-- **Ad Not Displaying**: Check `isReady()` and ensure the user hasn’t purchased the app.
-- **Dialog Issues**: Ensure Material Components are included and the activity isn’t finishing.
-- **Analytics Missing**: Confirm Firebase is initialized and configured.
 
-## Future Improvements
-- Support for preloading multiple interstitial ads.
-- Configurable dialog duration and styling.
-- Automatic frequency optimization based on user engagement.
+- **Ad Not Loading**: Check adUnitId, network, and AdMob config
+- **Ad Not Showing**: Verify `isReady()` and purchase status
+- **Strategy Not Working**: Ensure v2.8.0+ and check `interstitialLoadingStrategy`
 
 ## References
-- [AdMob Interstitial Ads Documentation](https://developers.google.com/admob/android/interstitial)
-- [Firebase Analytics Documentation](https://firebase.google.com/docs/analytics)
-- [AdManageKit v1.3.2 Release Notes](release-notes-v1.3.2.md)
-- [Native Ads Caching Wiki](native-ads-caching.md)
+
+- [AdMob Interstitial Docs](https://developers.google.com/admob/android/interstitial)
+- [Firebase Analytics Docs](https://firebase.google.com/docs/analytics)
+- [GitHub Repository](https://github.com/i2hammad/AdManageKit)
