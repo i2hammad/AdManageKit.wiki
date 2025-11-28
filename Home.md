@@ -112,9 +112,16 @@ class MyApp : Application() {
 
 ## Wiki Pages
 
+### Ad Types
 - [[Interstitial Ads]] - Complete guide to interstitial ad integration
 - [[App Open Ads]] - App open ad implementation
-- [[NativeAdManager]] - Native ad caching and management
+- [[Native Ads|NativeAdManager]] - Native ad caching and NativeTemplateView
+- [[Banner Ads]] - Banner ad integration
+
+### Features
+- [[Ad Loading Strategies]] - ON_DEMAND, ONLY_CACHE, HYBRID strategies
+- [[Configuration]] - Complete AdManageKitConfig reference
+- [[Jetpack Compose]] - Compose integration and helpers
 
 ## Sample Project
 
