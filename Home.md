@@ -114,6 +114,7 @@ class MyApp : Application() {
 
 ### Ad Types
 - [[Interstitial Ads]] - Complete guide to interstitial ad integration
+- [[Rewarded Ads]] - Rewarded video ads with callbacks and analytics
 - [[App Open Ads]] - App open ad implementation
 - [[Native Ads|NativeAdManager]] - Native ad caching and NativeTemplateView
 - [[Banner Ads]] - Banner ad integration
